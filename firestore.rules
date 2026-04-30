@@ -1,0 +1,127 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // 0. Default Deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- Helpers ---
+    function isSignedIn() { return request.auth != null; }
+    function isEmailVerified() { return request.auth.token.email_verified == true; }
+    function isOwner(userId) { return isSignedIn() && request.auth.uid == userId; }
+    function isValidId(id) { return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$'); }
+    function incoming() { return request.resource.data; }
+    function existing() { return resource.data; }
+
+    // Role detection (requires a DB look-up, but we'll use a helper)
+    function getUserData(uid) {
+      return get(/databases/$(database)/documents/users/$(uid)).data;
+    }
+    function isTeacher() {
+      return isSignedIn() && getUserData(request.auth.uid).role == 'teacher';
+    }
+
+    // --- Entity Validators ---
+    
+    function isValidUser(data) {
+      return data.keys().hasAll(['userId', 'email', 'role']) &&
+             data.keys().size() <= 10 &&
+             data.userId == request.auth.uid &&
+             data.email is string && data.email.size() <= 200 &&
+             data.role in ['student', 'teacher'];
+    }
+
+    function isValidMaterial(data) {
+      return data.keys().hasAll(['title', 'type', 'grade', 'board', 'language']) &&
+             data.title is string && data.title.size() <= 200 &&
+             data.type in ['pdf', 'note', 'video', 'assignment'] &&
+             data.grade is string && data.board is string && data.language is string;
+    }
+
+    function isValidQuiz(data) {
+      return data.keys().hasAll(['title', 'topic', 'grade', 'board']) &&
+             data.title is string && data.title.size() <= 200 &&
+             data.questions is list && data.questions.size() <= 50;
+    }
+
+    function isValidSubmission(data) {
+      return data.keys().hasAll(['userId', 'quizId', 'score', 'total']) &&
+             data.userId == request.auth.uid &&
+             data.score is number && data.total is number;
+    }
+
+    function isValidNote(data) {
+      return data.keys().hasAll(['title', 'class', 'board', 'subject', 'fileUrl']) &&
+             data.title is string && data.title.size() <= 200 &&
+             data.class in ['6', '7', '8', '9', '10', '11', '12'] &&
+             data.board in ['CBSE', 'ICSE', 'State Board'] &&
+             data.fileUrl is string && data.fileUrl.size() <= 1000;
+    }
+
+    function isValidExamQuestion(data) {
+      return data.keys().hasAll(['type', 'difficulty', 'question', 'options', 'correctAnswer', 'explanation']) &&
+             data.question is string && data.question.size() <= 2000 &&
+             data.type in ['MCQ', 'Assertion-Reasoning', 'Numerical', 'HOTS', 'Short-Answer', 'Long-Answer', 'Case-Study'] &&
+             data.options is list && data.options.size() >= 2;
+    }
+
+    function isValidExamSession(data) {
+      return data.keys().hasAll(['userId', 'sessionId', 'status', 'totalQuestions']) &&
+             data.userId == request.auth.uid &&
+             data.status in ['in-progress', 'completed'];
+    }
+
+    // --- Match Rules ---
+    
+    match /exam_questions/{questionId} {
+      allow list: if isSignedIn();
+      allow get: if isSignedIn();
+      allow create, update: if isTeacher();
+    }
+
+    match /exam_sessions/{sessionId} {
+      allow list: if isSignedIn() && resource.data.userId == request.auth.uid;
+      allow get: if isSignedIn() && resource.data.userId == request.auth.uid;
+      allow create: if isSignedIn() && isValidExamSession(incoming());
+      allow update: if isSignedIn() && isOwner(existing().userId) && isValidExamSession(incoming());
+    }
+
+    match /users/{userId} {
+      allow get: if isOwner(userId);
+      allow create: if isSignedIn() && isValidUser(incoming());
+      allow update: if isOwner(userId) && isValidUser(incoming()) && 
+                    incoming().diff(existing()).affectedKeys().hasOnly(['fullName', 'preferredLanguage', 'preferredBoard']);
+    }
+
+    match /materials/{materialId} {
+      allow list: if isSignedIn();
+      allow get: if isSignedIn();
+      allow create: if isTeacher() && isValidMaterial(incoming());
+      allow update: if isTeacher() && isValidMaterial(incoming()) && incoming().uploadedBy == existing().uploadedBy;
+      allow delete: if isTeacher() && existing().uploadedBy == request.auth.uid;
+    }
+
+    match /quizzes/{quizId} {
+      allow list: if isSignedIn();
+      allow get: if isSignedIn();
+      allow create: if isTeacher() && isValidQuiz(incoming());
+      allow update: if isTeacher() && isValidQuiz(incoming());
+    }
+
+    match /submissions/{submissionId} {
+      allow list: if isSignedIn() && (isTeacher() || resource.data.userId == request.auth.uid);
+      allow get: if isSignedIn() && (isTeacher() || resource.data.userId == request.auth.uid);
+      allow create: if isSignedIn() && isValidSubmission(incoming());
+    }
+
+    function isAdmin() {
+      return isSignedIn() && (request.auth.token.email == 'biggboss3223@gmail.com' || exists(/databases/$(database)/documents/admins/$(request.auth.uid)));
+    }
+
+    match /notes/{noteId} {
+      allow read, write: if true;
+    }
+  }
+}

@@ -1,0 +1,211 @@
+{
+  "entities": {
+    "User": {
+      "title": "User Profile",
+      "description": "Stores user preferences and role.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "The unique ID of the user." },
+        "email": { "type": "string", "format": "email" },
+        "fullName": { "type": "string" },
+        "role": { "type": "string", "enum": ["student", "teacher"] },
+        "preferredLanguage": { "type": "string", "enum": ["en", "kn", "hi", "mr"] },
+        "preferredBoard": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "email", "role"]
+    },
+    "StudyMaterial": {
+      "title": "Study Material",
+      "description": "Metadata for textbooks, notes, and shared links.",
+      "type": "object",
+      "properties": {
+        "materialId": { "type": "string" },
+        "title": { "type": "string" },
+        "description": { "type": "string" },
+        "type": { "type": "string", "enum": ["pdf", "note", "video", "assignment"] },
+        "grade": { "type": "string" },
+        "board": { "type": "string" },
+        "language": { "type": "string" },
+        "url": { "type": "string", "format": "uri" },
+        "uploadedBy": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "type", "grade", "board", "language"]
+    },
+    "Quiz": {
+      "title": "Quiz",
+      "description": "Defines a quiz with questions.",
+      "type": "object",
+      "properties": {
+        "quizId": { "type": "string" },
+        "title": { "type": "string" },
+        "topic": { "type": "string" },
+        "grade": { "type": "string" },
+        "board": { "type": "string" },
+        "questions": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "question": { "type": "string" },
+              "options": { "type": "array", "items": { "type": "string" } },
+              "correctAnswer": { "type": "string" }
+            }
+          }
+        },
+        "createdBy": { "type": "string" }
+      }
+    },
+    "Submission": {
+      "title": "Submission",
+      "description": "Student quiz results and performance.",
+      "type": "object",
+      "properties": {
+        "submissionId": { "type": "string" },
+        "userId": { "type": "string" },
+        "quizId": { "type": "string" },
+        "score": { "type": "number" },
+        "total": { "type": "number" },
+        "submittedAt": { "type": "string", "format": "date-time" }
+      }
+    },
+    "Note": {
+      "title": "Study Note",
+      "description": "Metadata for downloadable study notes.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "title": { "type": "string" },
+        "class": { "type": "string", "enum": ["6", "7", "8", "9", "10", "11", "12"] },
+        "board": { "type": "string", "enum": ["CBSE", "ICSE", "State Board"] },
+        "subject": { "type": "string" },
+        "description": { "type": "string" },
+        "fileUrl": { "type": "string", "format": "uri" },
+        "fileName": { "type": "string" },
+        "uploadDate": { "type": "string", "format": "date-time" },
+        "uploadedBy": { "type": "string" }
+      },
+      "required": ["title", "class", "board", "subject", "fileUrl"]
+    },
+    "Chapter": {
+      "title": "Chapter",
+      "description": "Comprehensive learning resource for a specific topic.",
+      "type": "object",
+      "properties": {
+        "chapterId": { "type": "string" },
+        "title": { "type": "string" },
+        "explanation": { "type": "string" },
+        "pdfNotesRef": { "type": "string", "description": "URL or storage reference to PDF" },
+        "youtubeVideos": {
+          "type": "array",
+          "items": { "type": "string", "description": "YouTube Video IDs" }
+        },
+        "animatedVideos": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "quiz": {
+          "$ref": "#/entities/Quiz"
+        },
+        "importantQuestions": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "formulas": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "summary": { "type": "string" },
+        "board": { "type": "string" },
+        "grade": { "type": "string" },
+        "subject": { "type": "string" }
+      }
+    },
+    "ExamQuestion": {
+      "title": "Exam Question",
+      "description": "A single specialized question for exam preparation.",
+      "type": "object",
+      "properties": {
+        "questionId": { "type": "string" },
+        "type": { "type": "string", "enum": ["MCQ", "Assertion-Reasoning", "Numerical", "HOTS", "Short-Answer", "Long-Answer", "Case-Study"] },
+        "difficulty": { "type": "string", "enum": ["Easy", "Medium", "Hard", "Conceptual"] },
+        "question": { "type": "string" },
+        "options": { "type": "array", "items": { "type": "string" } },
+        "correctAnswer": { "type": "string" },
+        "explanation": { "type": "string" },
+        "hint": { "type": "string" },
+        "misconceptionAnalysis": { "type": "string", "description": "AI analysis of why student might get this wrong" },
+        "board": { "type": "string" },
+        "grade": { "type": "string" },
+        "subject": { "type": "string" },
+        "chapterId": { "type": "string" }
+      }
+    },
+    "ExamSession": {
+      "title": "Exam Session",
+      "description": "Tracks an active or completed practice session.",
+      "type": "object",
+      "properties": {
+        "sessionId": { "type": "string" },
+        "userId": { "type": "string" },
+        "board": { "type": "string" },
+        "grade": { "type": "string" },
+        "subject": { "type": "string" },
+        "chapterId": { "type": "string" },
+        "totalQuestions": { "type": "number" },
+        "correctCount": { "type": "number" },
+        "incorrectCount": { "type": "number" },
+        "timeSpent": { "type": "number", "description": "Seconds" },
+        "status": { "type": "string", "enum": ["in-progress", "completed"] },
+        "attempts": {
+            "type": "array",
+            "items": {
+                "type": "object",
+                "properties": {
+                    "questionId": { "type": "string" },
+                    "selectedAnswer": { "type": "string" },
+                    "isCorrect": { "type": "boolean" },
+                    "timeTaken": { "type": "number" }
+                }
+            }
+        },
+        "createdAt": { "type": "string", "format": "date-time" }
+      }
+    }
+  },
+  "firestore": {
+    "/boards/{boardId}/grades/{gradeId}/subjects/{subjectId}/chapters/{chapterId}": {
+      "schema": "Chapter",
+      "description": "Curriculum chapters indexed by board, grade, and subject."
+    },
+    "/exam_questions/{questionId}": {
+      "schema": "ExamQuestion",
+      "description": "Specialized questions for exam prep."
+    },
+    "/exam_sessions/{sessionId}": {
+      "schema": "ExamSession",
+      "description": "Student practice sessions."
+    },
+    "/users/{userId}": {
+      "schema": "User",
+      "description": "User profiles indexed by UID."
+    },
+    "/materials/{materialId}": {
+      "schema": "StudyMaterial",
+      "description": "Public educational materials."
+    },
+    "/quizzes/{quizId}": {
+      "schema": "Quiz",
+      "description": "Educational quizzes."
+    },
+    "/submissions/{submissionId}": {
+      "schema": "Submission",
+      "description": "Quiz submissions results."
+    },
+    "/notes/{noteId}": {
+      "schema": "Note",
+      "description": "Downloadable study notes."
+    }
+  }
+}

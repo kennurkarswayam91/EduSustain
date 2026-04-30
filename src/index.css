@@ -1,0 +1,115 @@
+@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&display=swap');
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
+  
+  --color-vibrant-bg: #FFF9F0;
+  --color-vibrant-dark: #1A1A1A;
+  --color-vibrant-red: #FF6B6B;
+  --color-vibrant-green: #20BF6B;
+  --color-vibrant-yellow: #FFE66D;
+  --color-vibrant-purple: #4D3BB2;
+  --color-vibrant-teal: #4ECDC4;
+  --color-vibrant-pink: #FF8B94;
+
+  --shadow-brutal: 4px 4px 0px 0px #1A1A1A;
+  --shadow-brutal-lg: 8px 8px 0px 0px #1A1A1A;
+  --shadow-brutal-purple: 4px 4px 0px 0px #4D3BB2;
+}
+
+@layer base {
+  body {
+    @apply bg-vibrant-bg text-vibrant-dark;
+  }
+}
+
+@utility brutal-card {
+  @apply bg-white border-4 border-vibrant-dark rounded-2xl shadow-brutal transition-all hover:translate-x-[-2px] hover:translate-y-[-2px] hover:shadow-[6px_6px_0px_0px_#1A1A1A];
+}
+
+@utility brutal-btn {
+  @apply border-2 border-vibrant-dark py-2 px-6 rounded-xl font-black transition-all active:translate-x-[2px] active:translate-y-[2px] active:shadow-none;
+}
+
+@utility brutal-btn-primary {
+  @apply brutal-btn bg-vibrant-yellow shadow-[4px_4px_0px_0px_#1A1A1A] hover:bg-[#FFE04D];
+}
+
+@utility brutal-btn-dark {
+  @apply brutal-btn bg-vibrant-dark text-white shadow-[4px_4px_0px_0px_#4D3BB2] hover:bg-black;
+}
+
+@media print {
+  .no-print, 
+  nav, 
+  header .flex.gap-4,
+  aside,
+  button,
+  .brutal-btn,
+  .brutal-btn-primary,
+  .brutal-btn-dark,
+  footer {
+    display: none !important;
+  }
+
+  body {
+    background-color: white !important;
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+
+  main {
+    padding: 0 !important;
+  }
+
+  .lg\:col-span-2 {
+    grid-column: span 3 / span 3 !important;
+  }
+
+  .prose {
+    max-width: none !important;
+  }
+}
+
+.markdown-content h1 {
+  @apply text-3xl font-black text-vibrant-dark mb-6 mt-8 tracking-tight;
+}
+
+.markdown-content h2 {
+  @apply text-2xl font-black text-vibrant-dark mb-4 mt-6 italic underline decoration-vibrant-yellow decoration-4 underline-offset-4;
+}
+
+.markdown-content h3 {
+  @apply text-xl font-black text-vibrant-dark mb-3 mt-5;
+}
+
+.markdown-content p {
+  @apply mb-4 leading-relaxed;
+}
+
+.markdown-content ul, .markdown-content ol {
+  @apply mb-6 ml-6 space-y-2;
+}
+
+.markdown-content ul {
+  @apply list-disc;
+}
+
+.markdown-content ol {
+  @apply list-decimal;
+}
+
+.markdown-content li {
+  @apply font-bold text-vibrant-dark/80;
+}
+
+.markdown-content strong {
+  @apply font-black text-vibrant-purple;
+}
+
+.markdown-content blockquote {
+  @apply border-l-4 border-vibrant-teal pl-4 italic text-vibrant-dark/60 bg-vibrant-teal/5 py-2 rounded-r-lg;
+}
+
+

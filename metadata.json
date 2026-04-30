@@ -1,0 +1,8 @@
+{
+  "name": "Remix: Remix: Remix: Remix: EduSustain",
+  "description": "An AI-powered sustainable education platform where teachers and students access multilingual content, study materials, and AI-driven explanations for sustainable learning.",
+  "requestFramePermissions": [
+    "microphone"
+  ],
+  "majorCapabilities": []
+}
